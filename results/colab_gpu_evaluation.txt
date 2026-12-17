@@ -1,0 +1,27 @@
+
+# WorldForge - VAE V2 GPU Evaluation
+
+Environment: Google Colab
+GPU: NVIDIA Tesla T4
+PyTorch: 2.14.1+cu130
+Device: CUDA
+
+Dataset:
+MineRLNavigate-v0
+Evaluated frames: 184
+Image size: 64x64x3
+
+Average Reconstruction Metrics:
+MSE: 0.006600455
+PSNR: 22.07637886379017 dB
+SSIM: 0.39231628
+
+Model:
+Custom 2D Convolutional VAE
+Latent dimension: 128
+Checkpoint: vae_model_v2.pth
+
+Note:
+These metrics represent reconstruction on the
+184 evaluated dataset frames. They do not
+measure generalization on unseen data.
