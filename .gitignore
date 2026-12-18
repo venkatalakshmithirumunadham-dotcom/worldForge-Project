@@ -1,2 +1,5 @@
 __pycache__/
 *.py[cod]
+
+# Raw MineRL dataset - do not upload to GitHub
+dataset/raw/

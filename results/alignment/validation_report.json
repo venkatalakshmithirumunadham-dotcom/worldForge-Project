@@ -1,0 +1,39 @@
+{
+    "decoded_video_frames": 1833,
+    "jpg_count": 184,
+    "npy_count": 184,
+    "matched_jpg_count": 184,
+    "unmatched_jpg_count": 0,
+    "missing_npy_count": 0,
+    "action_distribution": {
+        "forward": {
+            "active": 869,
+            "inactive": 923,
+            "invalid": 0,
+            "total": 1792
+        },
+        "back": {
+            "active": 97,
+            "inactive": 1695,
+            "invalid": 0,
+            "total": 1792
+        },
+        "left": {
+            "active": 248,
+            "inactive": 1544,
+            "invalid": 0,
+            "total": 1792
+        },
+        "right": {
+            "active": 269,
+            "inactive": 1523,
+            "invalid": 0,
+            "total": 1792
+        }
+    },
+    "full_intervals": 179,
+    "partial_intervals": 1,
+    "intervals_without_actions": 4,
+    "training_pairs": 179,
+    "alignment_assumption": "Action step index is assumed to align with original video frame index from zero. Confirm against dataset timing documentation."
+}
