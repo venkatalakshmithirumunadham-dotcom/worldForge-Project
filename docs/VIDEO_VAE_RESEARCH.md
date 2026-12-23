@@ -6,7 +6,7 @@ Pretrained Video VAE Research – CogVideoX
 
 
 
-Explore a suitable pretrained Video Variational Autoencoder (VAE) for the WorldForge action-conditioned generative world model.
+Explore and test a suitable pretrained Video Variational Autoencoder (VAE) for the WorldForge action-conditioned generative world model.
 
 
 
@@ -40,7 +40,7 @@ CogVideoX uses a 3D causal VAE to compress video in both spatial and temporal di
 
 \- Temporal compression: 4×
 
-\- Spatial compression: 8×8
+\- Spatial compression: 8×
 
 \- Encoder: 3D convolutional encoder
 
@@ -58,9 +58,9 @@ Input:
 
 \- RGB video clips.
 
-\- Video data represented with batch, channel, frame, height and width dimensions.
+\- Video tensor format: (batch, channels, frames, height, width).
 
-\- Preprocessing and normalization must follow the pretrained model requirements.
+\- Preprocessing and normalization must follow pretrained model requirements.
 
 
 
@@ -86,7 +86,7 @@ Decoder output:
 
 
 
-Official Diffusers example:
+Tested using Hugging Face Diffusers:
 
 
 
@@ -102,9 +102,13 @@ vae = AutoencoderKLCogVideoX.from\_pretrained(
 
 &#x20;   subfolder="vae",
 
-&#x20;   dtype=torch.float16
+&#x20;   torch\_dtype=torch.float16
 
 ).to("cuda")
+
+
+
+vae.eval()
 
 
 
@@ -116,7 +120,7 @@ WorldForge uses MineRL video data with associated keyboard actions.
 
 
 
-A pretrained 3D VAE is relevant because it can encode spatial and temporal video information into a compressed latent representation.
+A pretrained 3D VAE is relevant because it can encode spatial and temporal video information into compressed latent representations.
 
 
 
@@ -132,7 +136,7 @@ These representations may be used by a downstream action-conditioned world model
 
 \- CogVideoX model configuration documents a default sample resolution of 480×720.
 
-\- Compatibility with the existing 64×64 data must be tested.
+\- Initial compatibility tests were performed using 64×64 synthetic video tensors.
 
 \- Existing training frames are sampled every 10 original video frames.
 
@@ -142,7 +146,95 @@ These representations may be used by a downstream action-conditioned world model
 
 
 
-8\. Current Implementation Status
+8\. Pretrained VAE Compatibility Testing
+
+
+
+Testing environment:
+
+
+
+\- Platform: Google Colab
+
+\- GPU: NVIDIA Tesla T4
+
+\- GPU memory: 14.56 GB
+
+\- PyTorch: 2.14.1+cu130
+
+\- Diffusers: 0.43.0
+
+\- VAE configuration version: 0.32.0.dev0
+
+\- Precision: float16
+
+\- CUDA: Available
+
+
+
+Model loading:
+
+
+
+\- Checkpoint: THUDM/CogVideoX-2b
+
+\- VAE weights size: approximately 0.803 GB
+
+\- Pretrained VAE loaded successfully on CUDA.
+
+
+
+Test 1 – Four-frame encoder and decoder test
+
+
+
+\- Input shape: (1, 3, 4, 64, 64)
+
+\- Latent shape: (1, 16, 1, 8, 8)
+
+\- Reconstructed shape: (1, 3, 1, 64, 64)
+
+\- Result: Encoder and decoder executed successfully.
+
+
+
+Test 2 – Five-frame encoder and decoder test
+
+
+
+\- Input shape: (1, 3, 5, 64, 64)
+
+\- Latent shape: (1, 16, 2, 8, 8)
+
+\- Reconstructed shape: (1, 3, 8, 64, 64)
+
+\- Finite output check: True
+
+\- Result: Encoder and decoder executed successfully, but reconstructed temporal length differed from the input length.
+
+
+
+9\. Testing Observations and Limitations
+
+
+
+\- The pretrained VAE loaded successfully using the Tesla T4 GPU.
+
+\- Both encoder and decoder accepted 64×64 synthetic video tensors.
+
+\- Spatial compression from 64×64 to 8×8 was observed.
+
+\- Temporal output length differed between input and reconstructed video in the five-frame test.
+
+\- Reconstruction quality has not yet been evaluated using actual WorldForge video frames.
+
+\- Full temporal reconstruction compatibility remains to be verified.
+
+\- Synthetic input tests do not establish generalization to MineRL video data.
+
+
+
+10\. Current Implementation Status
 
 
 
@@ -150,23 +242,29 @@ WorldForge currently uses a custom 2D Convolutional VAE with a 128-dimensional l
 
 
 
-CogVideoX is a researched pretrained Video VAE candidate.
+CogVideoX pretrained Video VAE has been successfully loaded and its encoder and decoder have been tested independently using synthetic video tensors.
 
 
 
-It has not yet been integrated or evaluated in the WorldForge pipeline.
+However, it has not yet been integrated into the complete WorldForge training pipeline.
 
 
 
-9\. References
+Further evaluation using actual MineRL video clips is required before full integration.
+
+
+
+The existing custom VAE implementation remains unchanged.
+
+
+
+11\. References
 
 
 
 1\. Hugging Face Diffusers documentation:
 
 &#x20;  https://huggingface.co/docs/diffusers/v0.41.0/en/api/models/autoencoderkl\_cogvideox
-
-
 
 2\. CogVideoX research paper:
 
