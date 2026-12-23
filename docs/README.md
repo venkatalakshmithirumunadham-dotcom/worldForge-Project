@@ -2,7 +2,7 @@ WorldForge – Member 2: Dataset & Video Processing
 
 1. Overview
 
-This document describes the dataset preparation, video frame extraction, image preprocessing, frame-action alignment, temporal training data generation, VAE implementation, and latent representation export completed by Member 2.
+This document describes the dataset preparation, video frame extraction, image preprocessing, frame-action alignment, temporal training data generation, VAE implementation, latent representation export, and held-out VAE evaluation completed by Member 2.
 
 2. Dataset Information
 
@@ -148,9 +148,66 @@ Evaluation details:
 - Device: CUDA
 - GPU: NVIDIA Tesla T4
 
-These results describe reconstruction on the evaluated dataset frames and do not establish generalization to unseen data.
+These results describe reconstruction on the evaluated training dataset frames and do not establish generalization to unseen data.
 
-10. Latent Representation Export
+10. Held-Out Dataset Preparation
+
+A separate held-out dataset was prepared to evaluate VAE reconstruction on frames excluded from the original training-frame set.
+
+Dataset preparation details:
+
+- Source: MineRLNavigate-v0
+- Selected episode: "v3_absolute_grape_changeling-12_2293-4124"
+- Sampling offset: 5
+- Sampling interval: Every 10 original video frames
+- Original frame indices: 5, 15, 25, ..., 1825
+- Held-out JPG frames extracted: 183
+- Preprocessed NPY files: 183
+- Image shape: "(64, 64, 3)"
+- Data type: "float32"
+
+Output directories:
+
+- "dataset/processed/heldout_frames_offset5/"
+- "dataset/processed/heldout_preprocessed_offset5/"
+
+The original training JPG and NPY files were not modified.
+
+11. Held-Out VAE Evaluation
+
+The trained VAE V2 checkpoint was evaluated on the 183 held-out preprocessed images using Google Colab.
+
+Evaluation environment:
+
+- Platform: Google Colab
+- GPU: NVIDIA Tesla T4
+- Device: CUDA
+- Model: Custom convolutional VAE V2
+- Evaluated held-out images: 183
+
+Held-Out Reconstruction Metrics
+
+Metric| Result
+SSIM| 0.36163038
+MSE| 0.008321958
+PSNR| 21.4123 dB
+
+Training vs Held-Out Comparison
+
+Metric| Training Set| Held-Out Set
+SSIM| 0.39231628| 0.36163038
+MSE| 0.006600455| 0.008321958
+PSNR| 22.0764 dB| 21.4123 dB
+
+The held-out reconstruction metrics are lower than the training-set reconstruction metrics.
+
+Evaluation limitation: The held-out frames are alternate temporal samples from the same selected MineRL episode. They were excluded from the original training-frame set, but they are not from a completely unseen episode. Therefore, this evaluation checks reconstruction on held-out frames within the same recording and does not establish cross-episode generalization.
+
+Evaluation output:
+
+"results/heldout_vae_evaluation_v2.npz"
+
+12. Latent Representation Export
 
 Latent representations were exported using the trained VAE encoder.
 
@@ -169,30 +226,34 @@ Export script:
 
 "src/vae/export_latents.py"
 
-11. Important Source Files and Outputs
+13. Important Source Files and Outputs
 
-Source code
+Source Code
 
 - "src/data_processing/extract_frames.py"
 - "src/data_processing/preprocess_frames.py"
 - "src/data_processing/align_frames_actions.py"
+- "src/data_processing/extract_heldout_frames.py"
+- "src/data_processing/preprocess_heldout_frames.py"
 - "src/vae/vae_model.py"
 - "src/vae/train_vae.py"
 - "src/vae/export_latents.py"
+- "evaluate_vae_heldout.py"
 
-Generated outputs
+Generated Outputs
 
 - "results/alignment/frame_action_alignment.csv"
 - "results/alignment/temporal_training_pairs.npz"
 - "results/alignment/validation_report.json"
 - "results/latents/frame_latents.npz"
 - "results/colab_gpu_evaluation.txt"
+- "results/heldout_vae_evaluation_v2.npz"
 
-12. Completed Work
+14. Completed Work
 
 1. MineRLNavigate-v0 dataset preparation.
 2. Video frame extraction.
-3. 64 × 64 RGB preprocessing.
+3. 64 × 64 RGB image preprocessing.
 4. Original frame-index verification.
 5. Forward, backward, left, and right action analysis.
 6. Frame-action alignment.
@@ -201,16 +262,17 @@ Generated outputs
 9. Custom 2D VAE implementation and testing.
 10. VAE reconstruction evaluation.
 11. Latent representation export.
-12. Source code and generated outputs pushed to GitHub.
+12. Held-out dataset extraction and preprocessing.
+13. Held-out VAE reconstruction evaluation.
+14. Source code and generated evaluation outputs pushed to GitHub.
 
-13. Pending Work
+15. Pending Work
 
 1. Final integration testing with other team modules.
 2. Integration of action-conditioned world-model components.
-3. Further evaluation using a suitable held-out dataset.
-4. Additional documentation updates as the project develops.
+3. Additional evaluation on completely unseen episodes, if required.
 
-14. GitHub Repository
+16. GitHub Repository
 
 Repository:
 
@@ -218,9 +280,9 @@ https://github.com/venkatalakshmithirumunadham-dotcom/worldForge-Project
 
 Latest branch: "main"
 
-Latest reported commit: "76225d1" – Add VAE latent representation export.
+Latest reported commit: "2ef3d3a" – Add held-out VAE evaluation.
 
-The raw MineRL dataset is excluded from GitHub because of its large size. The repository contains the processing scripts and generated outputs listed above.
+The raw MineRL dataset and intermediate held-out dataset files are excluded from the GitHub commit. The repository contains the processing scripts and generated outputs listed above.
 
 ---
 
